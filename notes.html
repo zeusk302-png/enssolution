@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="ko"><head><meta name="robots" content="noindex, noarchive"><meta name="referrer" content="no-referrer"><link rel="icon" href="data:,">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Claude 업무 자동화 · 실습노트 | 실무 워크숍</title>
+<style>
+:root{--ink:#0c2938;--mint:#116957;--line:#c8d9d8;--dim:#45616a;--wash:#edf7f3;--rail:clamp(78px,10vw,112px)}
+*{box-sizing:border-box}
+html{background:#fff;color:var(--ink);font:17px/1.78 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere;letter-spacing:-.02em}
+body{max-width:1020px;padding:0 clamp(20px,5vw,60px);margin:auto}
+p,dl,dd,ol,h1,h2,h3,blockquote{margin:0}
+p+p{margin-top:.48em} strong,b,dt{font-weight:700} ::selection{background:#bbe6d6;color:#05272c}
+.mast,footer{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:22px 0 13px;border-bottom:3px solid var(--ink);font-size:.86rem;font-weight:700;font-variant-numeric:tabular-nums}
+.mast span,footer span,.muted,.sub,.desc{color:var(--dim)}
+header{padding:clamp(32px,6vw,68px) 0 30px}
+.tag,.number,.flag,dt,.label,.index span,aside h3{color:var(--mint)}
+.tag,.label{font-size:.86rem;font-weight:700;letter-spacing:.04em}
+h1,h2,h3{line-height:1.4;letter-spacing:-.047em;text-wrap:balance}
+h1{font-size:clamp(2.08rem,5.7vw,3.8rem);line-height:1.13;margin:12px 0 21px}
+h2{font-size:clamp(1.58rem,3.8vw,2.2rem);margin:6px 0 12px}
+h3{font-size:1.27rem}
+.lead{font-size:1.11rem;line-height:1.7;max-width:42em}
+.index{display:grid;grid-template-columns:repeat(4,1fr);border-block:1px solid var(--line);margin-bottom:36px}
+.index div{padding:16px 0 17px;font-weight:700}
+.index span{display:block;font:700 .82rem/1.6 Arial,sans-serif;letter-spacing:.05em}
+.rows>div,.principles>div{display:grid;grid-template-columns:155px minmax(0,1fr);gap:20px;padding:14px 0;border-bottom:1px solid var(--line)}
+.rows,.principles{margin-top:14px;border-top:1px solid var(--line)}
+.principles>div{grid-template-columns:118px 1fr 1.4fr;gap:15px}
+.principles dd:last-child{font-weight:600}
+.chapter{margin-top:74px;border-top:3px solid var(--ink);padding-top:24px}
+.chapter>.desc{padding-bottom:25px;max-width:46em}
+.item{display:grid;grid-template-columns:var(--rail) minmax(0,1fr);padding:29px 0 34px;border-top:1px solid var(--line);break-inside:avoid}
+.number{font:700 1.37rem/1.45 Arial,sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.flag{font-weight:bold;font-size:.8rem;letter-spacing:.06em}
+.extra .number,.extra .flag{color:var(--dim)}
+.sub,.desc{font-size:.94rem;line-height:1.72}
+.sub{margin:8px 0 0}
+.sub b{color:var(--mint)}
+.sub b::after{content:"";border-right:1px solid #97b0b3;margin:0 10px}
+blockquote{margin:15px 0 0;border-left:3px solid var(--mint);background:var(--wash);padding:17px 23px 19px;font-size:1.08rem;line-height:1.83;letter-spacing:-.012em;user-select:all}
+.verify{margin-top:12px;color:var(--dim);font-size:.94rem}
+.verify b{margin-right:10px;color:var(--ink)}
+aside{padding:24px 0 30px;border-top:1px solid var(--mint)}
+aside>.desc,aside>p,aside>h3+p,.examples h3+p{margin-top:10px}
+aside h3{font-size:1.4rem}
+.examples{margin-top:34px;break-inside:avoid}
+.examples h3{margin-bottom:8px}
+.examples>p{color:var(--dim)}
+.safety{color:var(--ink);margin-top:25px;border-block:1px solid var(--mint);padding:18px 0}
+.safety strong{color:var(--mint)}
+footer{border-bottom:0;border-top:3px solid var(--ink);margin-top:60px;padding:16px 0 42px}
+@media(max-width:720px){
+ html{font-size:16px}
+ .index{grid-template-columns:1fr 1fr}.index div{padding:10px 0}
+ .index div:nth-child(-n+2){border-bottom:1px solid var(--line)}
+ .rows>div,.principles>div{grid-template-columns:1fr;gap:3px}
+ .principles dd:first-of-type{font-size:.9rem}
+ .chapter{margin-top:50px;padding-top:20px}
+ .item{display:block;padding:23px 0 26px}
+ .id{display:flex;align-items:baseline;gap:10px;margin-bottom:5px}
+ .number{font-size:1.12rem}.flag{font-size:.83rem}
+ blockquote{padding:13px 15px;font-size:1.04rem}
+ .mast,footer{font-size:.79rem;gap:4px 12px}
+}
+@media print{
+ html{font-size:10pt}body{max-width:none;padding:0}
+ header{padding:20px 0}h1{font-size:30pt}.item{padding:14px 0}
+ .chapter{margin-top:0;break-before:page}
+ .rows>div,.principles>div,aside,.safety{break-inside:avoid}
+ h2,h3{break-after:avoid}blockquote{background:#fff;padding:8px 14px}
+ @page{size:A4;margin:15mm}
+}
+</style>
+</head><body>
+<div class="mast"><b>실무 워크숍</b><span>2026. 12. 14.　09:00–13:00</span></div>
+<header>
+<div class="tag">참가자 실습노트　/　번호가 있는 요청 26개와 Team 실습</div>
+<h1>Claude 업무 자동화</h1>
+<p class="lead">핵심 실습은 09-A, 09-B, 09-C입니다. Claude의 같은 대화에 세 번 보내고, 오류가 있으면 멈추는지 확인합니다. 연한 초록색 문단만 보냅니다.</p>
+</header>
+<div class="index">
+<div><span>01 – 07</span>공지와 회의록</div><div><span>08 – 11</span>주간보고 자동화</div><div><span>12 – 16</span>구매 내역 취합</div><div><span>17 – 21</span>현황판과 업무 도구</div>
+</div>
+<main>
+<section><h2>실습 준비</h2>
+<dl class="rows">
+<div><dt>자료와 계정</dt><dd>배포한 ZIP을 모두 풀어 둡니다. 인터넷에 연결한 뒤 브라우저 주소창에 claude.ai를 직접 입력하고 회사가 허용한 계정과 업무 공간을 확인하세요. 이 노트는 인터넷 없이도 읽을 수 있습니다.</dd></div>
+<div><dt>입력 허용 범위</dt><dd>회사에서 Claude를 쓰라고 해도 실제 인사 자료, 견적서, 대외비의 입력이 자동으로 허용되지는 않습니다. 실습에는 배포된 가상 자료만 사용하세요. 실무에서는 법령과 계약을 검토해 정한 계정·업무·항목만 사용합니다.</dd></div>
+<div><dt>번호 찾기</dt><dd>Ctrl+F를 누르고 <b>03-2</b>처럼 번호를 검색하세요. 요청 문장을 선택하고 Ctrl+C로 복사해 Claude 입력칸에 Ctrl+V로 붙입니다. 보낼 문장과 첨부 파일명을 다시 읽고 전송합니다.</dd></div>
+<div><dt>대화 이어 가기</dt><dd>‘새 대화’에서는 지정한 가상 파일만 첨부합니다. ‘같은 대화’에서는 앞 답변 아래에 이어서 보냅니다. ‘추가’는 시간이 남을 때만 진행합니다.</dd></div>
+<div><dt>접속이 어려울 때</dt><dd>짝과 함께 한 화면에서 요청과 결과를 대조합니다. 비밀번호와 인증 코드는 각자 관리합니다.</dd></div>
+</dl>
+<p class="safety"><strong>수업에서는 배포한 가상 자료만 사용합니다.</strong> 개인 문서와 회사 원본은 첨부하거나 붙여 넣지 않습니다. 답변에 인용하지 말라고 써도 보낸 원문은 Claude에 전달됩니다.</p>
+</section>
+<section class="chapter"><div class="tag">1부</div><h2>공지와 회의록</h2><p class="desc">처음 두 요청은 파일 없이 진행합니다. 03-1부터는 01_문서 폴더의 가상 공지, 메일, 회의 메모를 차례로 사용합니다.</p>
+<article class="item"><div class="id"><div class="number">01</div><div class="flag">실습</div></div><div><h3>메모 한 줄을 공지로 바꾸기</h3><div class="sub"><b>새 대화</b>파일 없음</div><blockquote>12월 16일 오전 10시, 2층 회의실에서 30분간 팀 회의가 있어. 각자 이번 주 진행 상황을 준비해 와야 해. 이 메모를 사내 공지로 써 줘.</blockquote></div></article>
+<article class="item"><div class="id"><div class="number">02</div><div class="flag">실습</div></div><div><h3>같은 대화에서 공지를 줄이기</h3><div class="sub"><b>같은 대화</b>01번에 이어서</div><blockquote>방금 공지를 사내 메신저에 올리게 제목 없이 두 문장으로 줄여 줘. 친절한 존댓말을 쓰고, 일시와 장소, 소요 시간, 준비물은 남겨 줘.</blockquote><p class="verify"><b>결과 확인</b>12월 16일 오전 10시, 2층 회의실, 30분, 이번 주 진행 상황 준비가 두 문장에 모두 남아 있어야 합니다.</p></div></article>
+<article class="item"><div class="id"><div class="number">03-1</div><div class="flag">실습</div></div><div><h3>먼저 짧은 프롬프트로 요청하기</h3><div class="sub"><b>새 대화</b>01_문서 폴더</div><p class="desc">01_문서의 01_설명회공지.txt를 첨부합니다. 첫 답변은 지우지 말고 바로 아래에 03-2번을 이어서 보냅니다.</p><blockquote>이 공지 정리해 줘.</blockquote></div></article>
+<aside><h3>프롬프트 작성법 5원칙</h3><p>Claude에 보내는 요청을 프롬프트라고 합니다. 아래 예시를 읽고 03-2의 요청 문단만 보내세요.</p><dl class="principles"><div><dt>1　역할</dt><dd class="muted">누구의 입장에서 쓸까요?</dd><dd>사내 교육 담당자로서</dd></div><div><dt>2　상황</dt><dd class="muted">누가 왜 읽을까요?</dd><dd>처음 참가할 동료가 신청할 수 있도록</dd></div><div><dt>3　자료</dt><dd class="muted">무엇을 근거로 삼을까요?</dd><dd>첨부한 공지만 보고</dd></div><div><dt>4　할 일</dt><dd class="muted">어떤 작업을 맡길까요?</dd><dd>신청 마감과 참석 확정 안내를 구분해 줘.</dd></div><div><dt>5　결과 형식</dt><dd class="muted">어떤 모습으로 받을까요?</dd><dd>세 줄로 요약한 뒤 담당과 기한을 표로 보여 줘.</dd></div></dl></aside>
+<article class="item"><div class="id"><div class="number">03-2</div><div class="flag">실습</div></div><div><h3>다섯 원칙으로 공지 요약을 다시 요청하기</h3><div class="sub"><b>같은 대화</b>03-1번에 이어서</div><p class="desc">처음 참가할 동료를 이번 달에 입사한 동료 등으로 직접 바꿔 보세요.</p><blockquote>사내 교육 담당자로서 처음 참가할 동료가 신청할 수 있도록 첨부한 공지만 보고 안내문을 작성해 줘. 신청 마감과 참석 확정 안내를 구분해 줘. 먼저 세 줄로 요약하고, 그 아래에 할 일, 담당, 기한을 표로 정리해 줘. 원문에 없는 기한은 미정으로 표시해 줘.</blockquote><p class="verify"><b>결과 확인</b>신청자는 11월 30일 오후 5시까지 신청합니다. 운영 담당이 확정 여부를 알리는 기한은 12월 1일 낮 12시입니다. 앞 답변과 비교해 두 주체와 기한이 분명한지 살펴보세요.</p></div></article>
+<article class="item extra"><div class="id"><div class="number">03-3</div><div class="flag">추가</div></div><div><h3>같은 사실을 표와 메신저 문장으로 쓰기</h3><div class="sub"><b>같은 대화</b>03-2번에 이어서</div><p class="desc">예시에서 읽는 사람이나 분량 한 가지를 직접 바꿔 보세요. 날짜와 담당은 원문과 맞아야 합니다.</p><blockquote>이번에는 팀장이 부서원들에게 전달할 메신저 공지로 바꿔 줘. 신청 마감과 확정 안내 기한을 각각 한 문장으로 써 줘. 두 문장 모두 누가 무엇을 하는지 밝혀 줘.</blockquote></div></article>
+<article class="item"><div class="id"><div class="number">04</div><div class="flag">실습</div></div><div><h3>일정 변경 요청에 답장 쓰기</h3><div class="sub"><b>새 대화</b>02_변경요청.txt 첨부</div><p class="desc">배포한 가상 메일만 사용합니다. 답장에 쓰지 말라는 지시도 입력한 원문을 보호하지는 않습니다.</p><blockquote>교육 담당자가 신청 부서에 보낼 회신 초안을 써 줘. 간결한 말투, 정중한 말투, 협조를 구하는 말투로 각각 제목과 본문을 작성해 줘. 일정 변경을 확정하지 말고 내부 메모는 인용하지 마.</blockquote><p class="verify"><b>결과 확인</b>12월 3일 오후 3시는 요청받은 시간입니다. 변경이 확정된 것처럼 표현한 곳이 있는지 읽어 보세요.</p></div></article>
+<article class="item extra"><div class="id"><div class="number">05</div><div class="flag">추가</div></div><div><h3>보낼 수 있는 두 문장만 남기기</h3><div class="sub"><b>같은 대화</b>04번에 이어서</div><blockquote>정중한 버전을 두 문장으로 줄여 줘. 변경 요청을 받았고 가능 여부를 확인한 뒤 안내하겠다고만 써 줘. 확정 일정과 회신 시각을 약속하는 문장은 빼 줘.</blockquote></div></article>
+<article class="item"><div class="id"><div class="number">06</div><div class="flag">실습</div></div><div><h3>메모를 담당자별 회의록으로 정리하기</h3><div class="sub"><b>새 대화</b>03_회의메모.txt 첨부</div><blockquote>회의 기록 담당자로서 불참한 동료에게 공유할 회의록을 써 줘. 첨부 메모만 보고 결정 사항을 먼저 쓰고 할 일, 담당, 기한, 상태를 표로 만들어 줘. 아직 결정하지 않은 내용은 끝에 모아 줘. 없는 이름이나 기한은 미정으로 써 줘.</blockquote><p class="verify"><b>결과 확인</b>운영 담당의 회의실 확인 기한은 11월 30일 오전 10시입니다. 교육 담당의 안내 시각과 녹화본 제공 여부는 아직 정해지지 않았습니다.</p></div></article>
+<article class="item extra"><div class="id"><div class="number">07</div><div class="flag">실습</div></div><div><h3>다음 회의에 다시 쓸 문장 남기기</h3><div class="sub"><b>같은 대화</b>06번에 이어서</div><blockquote>다른 회의에도 쓸 수 있도록 지금 요청을 다섯 줄 이내의 지시문으로 정리해 줘. 이번 행사 이름과 날짜는 빼고, 결정 사항과 미결 사항을 구분하는 규칙과 빈칸 처리 방식은 남겨 줘.</blockquote></div></article>
+<div class="examples"><h3>새 회의에 다시 적용하기</h3><p>07번에서 만든 규칙을 새 대화에 붙이고 아래 가상 메모를 이어 붙입니다. 결정과 미결, 미정인 담당과 기한을 확인하세요.</p><blockquote>교육장 점검은 시설 담당이 12월 18일까지 진행하기로 결정. 안내문 수정은 결정됐지만 담당과 기한은 미정. 좌석 증설은 다음 회의에서 논의.</blockquote></div>
+</section>
+<section class="chapter" id="cases"><div class="tag">2부　/　Team 보안 실습</div><h2>직원 동의와 거래처 승인은 언제 받을까요?</h2>
+<p class="desc">Team은 공통 양식 관리에 유용하며 일반 업무 입력과 답변은 기본적으로 모델 학습에서 제외됩니다. 먼저 개인 정보가 없는 문장 틀과 가상 자료로 시작합니다. 아래는 가상 사례입니다.</p>
+<dl class="rows">
+<div><dt>직원 동의서</dt><dd><b>Team을 도입한다고 전 직원의 새 서명이 필요한 것은 아닙니다.</b> 빈 안내문만 만들면 직원 정보를 보내지 않습니다. 실제 명단은 기존 목적과 근거, 위탁·국외 이전 요건이 충족되면 그 범위에서 씁니다. 입사 동의만으로 교육용 급여 원본을 보내지 않습니다.</dd></div>
+<div><dt>국외 이전</dt><dd>국외 이전 동의가 필요한 경우 보내기 전에 이전 항목, 국가·시기·방법, 받는 곳과 연락처, 목적·기간, 거부 방법·절차·효과를 알리고 별도 동의를 받습니다. 회사가 Team에 가입한 것만으로 국외 이전 근거가 생기지는 않습니다.</dd></div>
+<div><dt>거래처 승인</dt><dd><b>계약이 이번 외부 처리를 허용하고 건별 승인 조건이 없다면 매번 묻지 않아도 됩니다.</b> 사전 서면 승인 조건이 있다면 먼저 받습니다. 거래처에서 맡긴 개인정보 업무를 재위탁한다면 원래 위탁자의 동의가 필요합니다. 회사 간 허락이 담당자 개인의 정보 처리 근거까지 대신하지 않습니다.</dd></div>
+<div><dt>직원 정보</dt><dd><b>두 열만 허용</b>　법적 근거와 국외 처리 등을 확인해 교육 이수 대조를 승인했다면 지정 담당자가 사번과 이수 여부만 사용합니다. 실제 급여표는 검토 전 보류합니다. 일반 안내문에는 주민번호와 진단서를 넣지 않습니다.</dd></div>
+<div><dt>거래처 견적</dt><dd><b>계약 미확인 시 보류</b>　거래처명만 가려도 특가가 남습니다. 계약과 회사가 외부 AI 비교에 세 열만 허용했다면 품목·수량·단가만 따로 옮깁니다. 계약에서 요구하는 서면 동의가 없다면 해당 단가는 입력 금지입니다.</dd></div>
+<div><dt>대외비</dt><dd><b>반출 금지는 그대로 적용</b>　승인 범위가 월별 불량 건수라면 월별 합계만 사용합니다. 외부 전송을 금지한 도면이나 치수는 상사 허락이 있어도 입력할 수 없습니다.</dd></div>
+</dl>
+<div class="examples"><h3>28장 선택 실습　파일 없이 두 견적 비교하기</h3><p>Claude의 새 대화에 아래 가상 문장만 보냅니다. 두 가격과 배송 조건을 모두 새로 만든 예시입니다.</p><blockquote>가상 견적 두 건을 비교해 줘. 파일철 5개를 살 때 A는 개당 2,000원에 무료 배송, B는 개당 1,800원에 배송비 총 1,500원이야. 총액과 차액을 표로 보여 줘.</blockquote><p class="verify"><b>결과 확인</b>　A는 10,000원, B는 10,500원입니다. A가 500원 저렴합니다. 실제 견적서는 닫아 둡니다.</p></div>
+<div class="examples"><h3>인사 업무에 적용하기</h3><p>선택 실습입니다. 개인별 값은 사내에서만 채웁니다.</p><blockquote>[이름]님께 남은 연차 [잔여일수]일을 안내하는 문장을 써 줘. 대괄호는 그대로 둬.</blockquote></div>
+</section>
+<section class="chapter"><div class="tag">2부</div><h2>주간보고 자동화와 월간 중간보고</h2><p class="desc">02_보고서 폴더를 사용합니다. 양식은 글의 구성을 정할 때만 참고하고 이번 주 실적은 이번 주 메모에서 가져옵니다. 일반 대화에서도 진행할 수 있습니다.</p>
+<article class="item"><div class="id"><div class="number">08</div><div class="flag">실습</div></div><div><h3>업무 메모로 주간보고 쓰기</h3><div class="sub"><b>새 대화</b>02_보고서의 4주차메모.txt</div><p class="desc">일반 채팅이라면 주간보고양식.docx도 함께 붙입니다. Word 첨부가 안 되면 4주차메모.txt만 사용합니다.</p><blockquote>4주차메모에 적힌 실적만 써서 주간보고를 작성해 줘. 실적, 이슈와 대응, 다음 계획, 확인 필요로 나눠 줘. 신규와 완료, 미완료 건수를 구분하고 다음 계획에는 담당과 기한을 넣어 줘. 없는 값은 미정으로 표시해.</blockquote><p class="verify"><b>결과 확인</b>4주차 신규 30건 중 27건 완료, 3건 미완료입니다. 회의실 확인 예정과 실제 안내 발송을 구분하세요.</p></div></article>
+<article class="item extra"><div class="id"><div class="number">09</div><div class="flag">추가</div></div><div><h3>팀장이 먼저 알아야 할 내용을 위로</h3><div class="sub"><b>같은 대화</b>08번에 이어서</div><blockquote>팀장이 처음 한 문장만 읽어도 상황을 알 수 있도록 맨 위에 처리 실적과 남은 일을 써 줘. 본문은 한 페이지 안에 들어오게 줄이고, 담당과 기한 표는 유지해 줘.</blockquote></div></article>
+<aside id="automation"><h3>주간보고 자동화　/　규칙은 한 번, 자료는 세 번</h3><p>Claude의 새 대화에서 시작하세요. 아래 초록색 문단을 하나씩 보냅니다. 이미 메모가 포함돼 있으므로 파일을 함께 붙이지 않습니다. 첨부 방식으로 연습하는 분은 00_실습문장.txt의 짧은 요청과 해당 파일 한 개만 사용하세요.</p></aside><article class="item"><div><div class="number">09-A</div><div class="flag">실행 1</div></div><div><h3>11월 메모로 보고 규칙을 시험합니다</h3><div class="sub"><b>새 대화</b>A_11월.txt에 해당하는 내용</div><blockquote style="white-space:pre-line">이번 메시지의 메모 한 건만 주간보고로 바꿔 줘. 미완료는 신규−완료야. 상세 합계와 다르면 ‘검산 보류’와 두 숫자, 확인 질문만 써 줘. 맞으면 기간·실적·미완료 내역·다음 계획·확인 필요를 정리해. 완료율은 완료÷신규×100으로 소수 둘째 자리까지, 신규가 0이면 산출 불가. 미정은 그대로 두고 발송하지 마.
+
+기간=2026-11-23~2026-11-27
+기준=2026-11-27 15:00
+신규=30
+완료=27
+미완료내역=일정 변경:1|자료 확인:2
+다음계획=회의실 확인/운영 담당/2026-11-30 10:00|자료 확인/미정/미정
+비고=일정 변경은 미확정</blockquote><p class="verify"><b>대조할 결과</b>　신규 30건, 완료 27건, 미완료 3건, 완료율 90.00%입니다. 일정 변경은 아직 미확정입니다.</p></div></article><article class="item"><div><div class="number">09-B</div><div class="flag">실행 2</div></div><div><h3>12월 숫자가 맞지 않으면 멈춥니다</h3><div class="sub"><b>같은 대화</b>B_12월_점검.txt에 해당하는 내용</div><blockquote style="white-space:pre-line">같은 규칙으로 이번 메모 한 건만 다시 처리해 줘. 이전 메모와 합치지 마.
+
+기간=2026-12-01~2026-12-04
+기준=2026-12-04 15:00
+신규=25
+완료=22
+미완료내역=비품 교체:3|좌석 변경:1
+다음계획=재고 확인/총무 담당/2026-12-07 10:00|좌석 변경/미정/미정
+비고=이전 달 접수분 제외</blockquote><p class="verify"><b>대조할 결과</b>　검산 보류. 계산상 3건, 상세 합계 4건입니다. 완료 건수와 미완료 내역 중 무엇을 수정해야 할지 확인합니다.</p></div></article><article class="item"><div><div class="number">09-C</div><div class="flag">실행 3</div></div><div><h3>수정한 메모로 같은 규칙을 다시 씁니다</h3><div class="sub"><b>같은 대화</b>C_12월_확인.txt에 해당하는 내용</div><blockquote style="white-space:pre-line">같은 규칙으로 이번 메모 한 건만 다시 처리해 줘. 이전 메모와 합치지 마.
+
+기간=2026-12-01~2026-12-04
+기준=2026-12-04 15:00
+신규=25
+완료=21
+미완료내역=비품 교체:3|좌석 변경:1
+다음계획=재고 확인/총무 담당/2026-12-07 10:00|좌석 변경/미정/미정
+비고=이전 달 접수분 제외</blockquote><p class="verify"><b>대조할 결과</b>　신규 25건, 완료 21건, 미완료 4건, 완료율 84.00%입니다. 좌석 변경 담당과 기한은 미정입니다.</p></div></article><div class="examples"><h3>다음 주에는 무엇을 바꾸나요?</h3><p>09-A의 첫 문단을 남기고 메모만 교체하세요. 새 대화라면 규칙도 함께 보냅니다. B와 C를 합산하거나 불일치한 값을 임의로 고치면 결과를 사용하지 않습니다. 10번 월간 실습은 새 대화에서 11월 자료 네 개만 사용합니다.</p></div>
+<article class="item"><div class="id"><div class="number">10</div><div class="flag">실습</div></div><div><h3>네 주 보고를 월간 중간보고로 묶기</h3><div class="sub"><b>새 대화</b>02_보고서에서 4개만 첨부</div><p class="desc">주간보고_1주.txt, 주간보고_2주.txt, 주간보고_3주.txt, 4주차메모.txt를 첨부합니다. 한 번에 올리기 어렵다면 대체자료의 4주원문.txt만 사용합니다.</p><blockquote>첨부한 원문 네 개만으로 11월 중간보고를 써 줘. 주별 신규, 완료, 미완료와 합계를 표로 보여 줘. 전체 완료율은 완료 합계 ÷ 신규 합계로 계산해 소수점 둘째 자리까지 표시해. 집계 기준 시각과 빠진 기간도 적어 줘.</blockquote><p class="verify"><b>결과 확인</b>완료 82건 ÷ 신규 90건 × 100 = 91.11%입니다. 미완료는 8건이며 기준은 11월 27일 15시입니다. 11월 30일 실적은 집계 전입니다.</p></div></article>
+<article class="item extra"><div class="id"><div class="number">11</div><div class="flag">추가</div></div><div><h3>검토한 보고서를 파일로 받기</h3><div class="sub"><b>같은 대화</b>10번에 이어서</div><blockquote>방금 확인한 월간 중간보고를 한 페이지 Word 문서로 만들어 줘. 주별 수치는 엑셀에도 담고 합계와 완료율은 수식으로 넣어 줘. 파일 생성이 어려우면 복사할 수 있도록 본문과 탭으로 구분한 표를 따로 보여 줘.</blockquote><p class="verify"><b>결과 확인</b>내려받은 파일을 직접 열어 집계 기준 시각과 완료율을 확인합니다. 엑셀에서는 합계와 완료율 셀의 수식도 살펴보세요.</p></div></article>
+</section>
+<section class="chapter"><div class="tag">3부</div><h2>구매 내역 취합과 검산</h2><p class="desc">03_구매원본의 월별 엑셀 세 개를 같은 대화에 올립니다. 원본 파일은 보존하고 정리 과정에서 빠지거나 달라진 행을 먼저 확인합니다.</p>
+<article class="item"><div class="id"><div class="number">12</div><div class="flag">실습</div></div><div><h3>구매 엑셀 세 개를 한 대화에 올리기</h3><div class="sub"><b>새 대화</b>03_구매원본</div><p class="desc">09월.xlsx, 10월.xlsx, 11월.xlsx를 함께 첨부합니다. 업체명과 단가는 모두 새로 만든 값입니다. 엑셀 형식 오류라면 허용된 가상 구매원본.csv 하나만 사용합니다.</p><blockquote>각 월의 구매ID, 구매일, 품목, 거래처, 수량, 단가, 금액을 찾아 줘. 엑셀의 열 이름은 5행이야. CSV라면 첫 행이 열 이름이야. 아직 정리하지 말고 월별 원본 행 수와 날짜, 수량 표기 예를 먼저 보여 줘.</blockquote></div></article>
+<article class="item extra"><div class="id"><div class="number">13</div><div class="flag">추가</div></div><div><h3>중복 구매와 거래처 공란 찾기</h3><div class="sub"><b>같은 대화</b>12번에 이어서</div><blockquote>구매ID가 반복되거나 거래처가 빈 행의 원본 월과 엑셀 행 번호, 수량, 금액을 보여 줘. 중복은 구매ID부터 금액까지 일곱 열만 비교해. 아직 삭제하지 마.</blockquote></div></article>
+<article class="item"><div class="id"><div class="number">14</div><div class="flag">실습</div></div><div><h3>중복은 한 번만 세고 공란은 남기기</h3><div class="sub"><b>같은 대화</b>원본을 올린 곳</div><blockquote>빈 줄을 건너뛰고 날짜는 연-월-일로, 수량은 EA와 개를 같은 단위로 맞춰 줘. 원본월과 엑셀행은 위치 확인용이야. 구매ID부터 금액까지 일곱 값이 모두 같은 행만 하나로 합쳐. 거래처 공란은 미확인으로 포함해. 수량×단가를 검산하고 원본, 제외분, 최종 건수와 수량, 금액을 표로 보여 줘.</blockquote><p class="verify"><b>결과 확인</b>거래처가 비어 있어도 합계에 포함합니다. 정리 후 36건, 3,300개, 4,232,500원입니다.</p></div></article>
+<article class="item"><div class="id"><div class="number">15</div><div class="flag">실습</div></div><div><h3>건수와 수량, 금액 대조하기</h3><div class="sub"><b>같은 대화</b>14번 결과 확인</div><blockquote>정리한 데이터로 월별, 품목별, 거래처별 구매 금액을 각각 합산해 줘. 세 표의 총액이 같은지 확인하고 월별 금액을 시간순 막대그래프로 보여 줘. 가능하면 정리 내역과 집계표, 차트를 새 엑셀로 만들어 줘.</blockquote><p class="verify"><b>결과 확인</b>월별, 품목별, 거래처별로 본 총액은 각각 4,232,500원입니다. 같은 내역을 세 가지 기준으로 분류했으므로 총액끼리 더하지 않습니다.</p></div></article>
+<article class="item extra"><div class="id"><div class="number">16</div><div class="flag">실습</div></div><div><h3>다음 달에도 쓸 검산 절차 남기기</h3><div class="sub"><b>같은 대화</b>구매 대화 유지</div><blockquote>다음 달에 이 작업을 다시 할 수 있도록 열 이름, 날짜와 단위, 중복 판단, 공란 처리, 합계 검산 규칙을 정리해 줘. 이번 달의 실제 금액과 구매번호는 빼 줘.</blockquote></div></article>
+<div class="examples"><h3>12월 자료로 다시 실행하기</h3><p>9~11월 대화는 현황판에 씁니다. 새 대화에 16번에서 만든 규칙과 새달구매.csv를 넣으세요. 파일이 없으면 아래 한 문단만 보내도 됩니다.</p><blockquote style="white-space:pre-line">이번 메시지의 12월 자료만 검산해 줘. 구매ID부터 금액까지 일곱 값이 모두 같은 중복만 한 번 세고 거래처 공란은 미확인으로 남겨. 수량×단가와 금액이 맞지 않으면 멈춰. 처리 전후의 건수·수량·금액과 미확인 금액을 보여 줘. 이전 자료와 합치지 마.
+
+원본월,엑셀행,구매ID,구매일,품목,거래처,수량,단가,금액
+12월,6,D-01,2026-12-01,파일철,A사,5,2000,10000
+12월,7,D-02,2026-12-02,볼펜,,3,500,1500
+12월,8,D-02,2026-12-02,볼펜,,3,500,1500
+12월,9,D-03,2026-12-03,메모장,C사,2,1000,2000</blockquote><p class="verify">4행에서 중복 하나를 빼면 3건, 10개, 13,500원입니다. 미확인 금액 1,500원은 합계에 한 번 들어갑니다.</p></div>
+</section>
+<section class="chapter"><div class="tag">4부</div><h2>구매 현황판과 업무 점검 도구</h2><p class="desc">아티팩트는 Claude 대화에서 열어 보고 수정할 수 있는 결과물입니다. 17번은 앞의 구매 대화를 이어서 진행하고 19번은 새로 시작합니다. 실습 결과는 미리보기로만 확인합니다.</p>
+<article class="item"><div class="id"><div class="number">17</div><div class="flag">실습</div></div><div><h3>Claude에 한 화면짜리 결과 요청하기</h3><div class="sub"><b>같은 대화</b>구매 집계 결과 사용</div><p class="desc">앞의 대화가 없으면 새 대화에 대체자료의 현황판자료.txt만 넣습니다. 외부 게시나 공유 링크 생성은 하지 않습니다.</p><blockquote>앞에서 정리한 구매 자료로 팀장이 볼 한 화면짜리 구매 현황을 아티팩트로 만들어 줘. 위에 총구매액과 건수, 아래에 월별 금액 막대그래프와 품목별 금액을 보여 줘. 금액은 원 단위로 표시해 줘.</blockquote></div></article>
+<article class="item"><div class="id"><div class="number">18</div><div class="flag">실습</div></div><div><h3>빠진 정보를 말로 추가하기</h3><div class="sub"><b>같은 대화</b>17번에 이어서</div><blockquote>방금 만든 결과에 거래처 미확인 구매 건수와 금액을 한 줄 추가해 줘. 이미 총액에 들어 있는 금액이니 다시 더하지 마. 가장 금액이 큰 달도 한 문장으로 설명해 줘.</blockquote><p class="verify"><b>결과 확인</b>거래처 미확인 1건 32,500원이 기존 총액에 포함돼 있습니다. 구매액이 가장 큰 달은 11월로 1,540,000원입니다.</p></div></article>
+<article class="item"><div class="id"><div class="number">19</div><div class="flag">실습</div></div><div><h3>내 업무를 점검하는 도구 만들기</h3><div class="sub"><b>새 대화</b>파일 없음</div><p class="desc">오늘 고른 업무에 맞게 세 칸과 가상 행 두 줄을 직접 바꿉니다. 구매 예시는 품목 / 수량 / 희망일, 파일철 / 5개 / 12월 21일, 볼펜 / 3개 / 미정입니다.</p><blockquote>회의 후 할 일에서 누락을 찾는 아티팩트를 만들어 줘. 할 일, 담당, 기한 세 칸에 새 자료를 넣어 다시 점검할 수 있게 해 줘. 미정인 칸이나 빈칸만 확인 필요로 표시해. 가상 자료는 회의실 확인 / 운영 담당 / 12월 21일, 안내 발송 / 교육 담당 / 미정이야. 화면 생성이 어렵다면 표로 보여 줘.</blockquote></div></article>
+<article class="item"><div class="id"><div class="number">20</div><div class="flag">실습</div></div><div><h3>내가 아는 두 행으로 시험하기</h3><div class="sub"><b>같은 대화</b>19번에 이어서</div><p class="desc">화면에 새 자료를 직접 넣을 수 있으면 그곳에서 시험하세요. 구매 예시는 메모장 / 미정 / 12월 22일, 파일철 / 7개 / 12월 23일입니다. 전의 행이 사라지고 첫 행 가운데 칸만 표시되는지 확인하세요.</p><blockquote>앞의 두 행을 다음 가상 자료로 교체하고 같은 규칙으로 다시 확인해 줘. 자료 정리 / 미정 / 12월 22일, 공지 발송 / 교육 담당 / 12월 23일. 확인할 행과 그 이유만 따로 보여 줘.</blockquote><p class="verify"><b>결과 확인</b>첫 행의 담당만 미정입니다. 이전 자료의 미정 기한이 결과에 남아 있지 않아야 합니다.</p></div></article>
+<article class="item extra"><div class="id"><div class="number">21</div><div class="flag">추가</div></div><div><h3>자주 쓰는 절차를 동료에게 설명하기</h3><div class="sub"><b>같은 대화</b>내 업무 도구를 만든 대화에 이어서</div><blockquote>지금 만든 업무의 목적, 필요한 입력, 확인할 규칙, 예외 처리, 결과 형식을 각각 한 줄로 적어 줘. 새 대화에 다시 붙여 넣을 수 있게 가상 이름과 날짜는 빼 줘.</blockquote></div></article>
+</section>
+<section class="chapter"><div class="tag">참고 자료　01</div><h2>첨부가 어려울 때 쓰는 대체자료</h2>
+<p class="desc">배포 폴더의 대체자료에서 아래 파일 한 개만 고릅니다. 같은 내용이 두 번 집계되지 않도록 원본과 대체자료 중 한쪽만 사용하세요.</p>
+<dl class="rows">
+<div><dt>08　주간보고</dt><dd>Word 양식이 열리지 않으면 02_보고서의 <b>4주차메모.txt</b>만 첨부합니다.</dd></div>
+<div><dt>10　월간 중간보고</dt><dd>네 파일을 함께 올리기 어렵다면 <b>4주원문.txt</b>에 네 주의 원문이 모여 있습니다.</dd></div>
+<div><dt>12　구매 취합</dt><dd>엑셀 세 개를 올리기 어렵다면 <b>구매원본.csv</b>를 사용합니다. 첫 행이 열 이름이며 원본월과 엑셀행은 위치를 찾는 데 씁니다.</dd></div>
+<div><dt>17　구매 현황판</dt><dd>구매 대화를 열 수 없을 때만 새 대화에 <b>현황판자료.txt</b>를 첨부합니다.</dd></div>
+</dl>
+<div class="examples"><h3>파일이나 화면이 나오지 않을 때</h3><p>파일 형식 문제일 때만 허용된 교육용 가상 TXT 또는 대체 CSV를 사용합니다. 사내 보안 차단이면 중단합니다. 결과가 파일로 나오지 않으면 같은 대화에서 다음 문장을 보냅니다.</p><blockquote>같은 내용을 지금 이 대화에 제목과 표로 보여 줘. 내가 복사하기 좋게 만들어 줘.</blockquote></div>
+</section>
+<section class="chapter"><div class="tag">참고 자료　02</div><h2>자주 쓰는 문장</h2>
+<div class="examples"><h3>내 업무용 프롬프트 틀</h3><p>대괄호 안을 업무에 맞게 바꾸세요. 법령과 계약을 검토해 회사가 허용한 업무·계정·항목 범위에서만 사용합니다.</p><blockquote>[역할]의 입장에서 [읽을 사람]이 [목적]을 달성할 수 있도록 [자료]만 보고 [할 일]을 해 줘. 결과는 [형식과 분량]으로 보여 줘. 근거가 없는 내용은 미정으로 남겨 줘.</blockquote></div>
+<div class="examples"><h3>영업팀 · 견적 문의에 회신하기</h3><p>04번의 ‘변경 요청’ 자리에 ‘견적 문의’를 넣고, 확답을 보류할 항목을 가격과 납기로 바꿉니다.</p><blockquote>영업 담당자로서 가상의 고객에게 보낼 회신 초안을 써 줘. 고객이 파일철 50개의 가격과 12월 22일 납품 가능 여부를 문의했어. 문의를 받았고 확인 후 회신하겠다는 내용만 정중한 두 문장으로 써 줘. 단가와 납기는 확정하지 마.</blockquote></div>
+<div class="examples"><h3>구매팀 · 거래처가 빠진 내역 찾기</h3><p>3부에서 구매 파일을 올린 대화를 이어 갑니다. 담당자가 확인할 항목과 표에 남길 열을 먼저 지정합니다.</p><blockquote>구매 담당자로서 월말 검토 회의를 준비하고 있어. 첨부한 구매 내역만 보고 거래처명이 빠진 내역을 찾아 줘. 구매ID, 구매일, 금액을 표로 보여 주고 아래에 합계 한 줄을 써 줘.</blockquote></div>
+<div class="examples"><h3>같은 점검 도구를 두 부서에서 쓰는 법</h3><p>19번의 세 칸과 가상 자료 두 행을 아래처럼 바꿉니다. 20번에서는 두 번째 자료로 교체해 표시 위치가 바뀌는지 확인합니다.</p>
+<dl class="rows">
+<div><dt>영업<br>품목 · 수량 · 회신일</dt><dd><b>처음</b>　파일철 / 50개 / 12월 21일, 볼펜 / 20개 / 미정<br><b>교체</b>　메모장 / 미정 / 12월 22일, 파일철 / 30개 / 12월 23일</dd></div>
+<div><dt>구매<br>품목 · 수량 · 희망일</dt><dd><b>처음</b>　파일철 / 5개 / 12월 21일, 볼펜 / 3개 / 미정<br><b>교체</b>　메모장 / 미정 / 12월 22일, 파일철 / 7개 / 12월 23일</dd></div>
+</dl><p class="verify"><b>결과 확인</b>두 경우 모두 둘째 행의 날짜에서 첫째 행의 수량으로 표시가 옮겨 갑니다.</p></div>
+</section>
+<section class="chapter"><div class="tag">참고 자료　03</div><h2>Claude Team에서 자료를 다룰 때</h2>
+<p class="desc">아래는 교육용 안내입니다. 실제 업무에는 관련 법령, 계약, 사내 규정을 함께 적용합니다. 함께 배포한 01_Claude_Team_자료보호.html에서 자료별 기준을 확인하세요.</p>
+<dl class="rows">
+<div><dt>계정과 보관</dt><dd>회사에서 허용한 Team 업무 공간인지 확인하세요. Team의 업무 입력과 출력은 기본적으로 모델 학습에 쓰이지 않지만 피드백 등으로 직접 제공한 자료에는 예외가 있습니다. 대화는 삭제할 때까지 보관될 수 있습니다.</dd></div>
+<div><dt>자료 선택</dt><dd>이름을 가려도 부서와 직책으로 개인을 알아볼 수 있습니다. 견적에는 거래처를 지워도 협상 단가가 남습니다. 허용 여부가 불분명하면 가상 예시를 쓰세요. 비밀번호, 인증 코드, API 키와 회사 반출 금지 자료는 입력하지 않습니다.</dd></div>
+<div><dt>웹 검색과 파일</dt><dd>회사명과 미공개 계약 조건이 담긴 내용으로 공개 웹 검색을 요청하지 마세요. 통합 화면에서는 필요에 따라 검색이 자동 실행될 수 있습니다. 클라우드 작업에서 Claude가 열어 본 PC 파일도 Anthropic 서버에서 처리됩니다.</dd></div>
+<div><dt>연결과 발송</dt><dd>Google Drive에서 불러온 자료는 관련 대화에 남을 수 있습니다. 연결 해제 후에도 이전 대화와 이미 공유한 파일은 따로 확인합니다. 메일 발송과 파일 공유는 수신자, 첨부물, 공개 범위를 검토하고 담당자가 승인합니다.</dd></div>
+<div><dt>결과 검토</dt><dd>날짜, 단가, 확정 여부와 합계를 원문에 대조하세요. 숨은 시트와 메모, 파일명, 캡처 속 알림도 살핍니다. 수업 중 외부 게시와 공유 링크 생성은 하지 않습니다.</dd></div>
+</dl>
+<div class="examples"><h3>보안 시연 · 원문 없이 요청하기</h3><p>강사가 파일을 붙이지 않고 가상의 상황만 설명하는 예시입니다.</p><blockquote>가상의 신청자에게 일정 변경 검토 중이라고 두 문장으로 답해 줘.</blockquote></div>
+<div class="examples"><h3>Team 보안 실습 · 파일 없이 발주표 만들기</h3><p>추가로 연습할 때만 파일 없이 새 대화에 입력합니다. 품목을 다른 가상 문구류로 바꿔도 됩니다.</p><blockquote>가상 자료로 발주표를 만들어 줘. 파일철 5개, 볼펜 3개야. 납기는 모두 미정으로 표시해 줘.</blockquote></div>
+<p class="safety"><strong>실수로 원본을 보냈다면</strong> 추가 전송과 공유를 멈추고 사내 보안·개인정보 담당자에게 즉시 알리세요. 원문을 재전송하지 말고 시각, 계정, 자료 종류와 공유 범위를 전달합니다. 사내 절차에 따라 공유 해제와 삭제를 요청하고, 인증 정보가 노출되면 즉시 폐기와 교체를 요청하세요.</p>
+<div class="examples"><h3>마무리 · 내 업무에 맞는 규칙 다섯 줄 만들기</h3><p>04_반복실행의 내업무_자동화.txt에 같은 예시가 있습니다. 대괄호만 바꿔 Claude에 보내세요. 가상의 정상 자료와 오류 자료를 따로 넣어 작성을 보류하는 조건까지 확인하세요.</p><blockquote>내 반복 업무는 [회의 후 할 일 정리]야. 매번 바뀌는 입력은 [이번 회의 메모 한 건]이고 결과물은 [할 일·담당·기한 표]야. [담당이나 기한이 빠지면] 추측하지 말고 작성을 보류해. 이번에 넣은 자료만 사용하고 검토자는 [회의 진행자]야. 파일 변경, 예약, 공유, 발송은 하지 마.<br><br>먼저 다음에도 복사해 쓸 고정 규칙을 다섯 줄로 써 줘. 실제 자료를 요청하지 말고 규칙을 시험할 가상 메모 A와 B를 만들어 줘. A는 정상, B는 보류 조건에 해당하게 만들어. 내가 하나씩 보낼 때까지 처리는 기다려.</blockquote></div>
+</section>
+</main>
+<footer><b>실무 워크숍　·　Claude 업무 자동화</b><span>참가자 실습노트　/　2026. 12. 14.</span></footer>
+</body></html>
